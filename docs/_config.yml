@@ -24,6 +24,8 @@ nav:
     url: /
   - title: Design
     url: /design.html
+  - title: Tests
+    url: /testing.html
   - title: EDGEkit
     url: https://edgemodders.github.io/EDGEkit/
   - title: EDGEchat
