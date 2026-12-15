@@ -29,4 +29,13 @@ The platform dashboard at https://edgemodders.ai/dashboard.html draws one file i
 - **How:** in the sibling checkout `../EDGEweb`, `git pull`, edit only EDGEguide's object, set its `checkedBy` to this session and the date, bump the `?v=` on the `status.js` script tag in `docs/dashboard.html`, commit and push to `main` (as `CyberbuildsAI`). Leave `issues`, `lastTag`, `lastTagDate`, `lastCommit` and `commitsSinceTag` alone: EDGEweb's `tools/dashboard/refresh.py` writes those.
 - **Words:** phases are `done`, `built, tests pending`, `in progress` or `planned`; tests are `passed`, `not run`, `partly run` or `failed`. The fields are described in EDGEweb's `CLAUDE.md`, under Dashboard.
 - **Honest:** never mark a test passed or a phase done that this repo's own docs do not. A test with a step still to run is `partly run`.
+- **Current Tests:** see the section below; `currentTests` in EDGEguide's object is that page's address with `#edgeguide`.
 - **Waits:** when you add or change a hand test in status.js, set its `waits` (`owner`, `script`, `other` or `nothing`). If it waits on the owner, add or name the open `ownerActions` entry that covers it and put that entry's ref in the test's `ref`. A test the owner must run is not listed until it has an ID row.
+
+## Current Tests
+
+The owner's rule (2026-12-14; the full rule is EDGEweb's `CLAUDE.md`, "Current Tests pages"): EDGEguide's tests are on the private claude.ai artifact "Current Tests: EDGEkit, EDGEguide", at https://claude.ai/artifact/L6Woth414z8L8X8AcLBwDd#edgeguide. The EDGEkit session keeps it (one page for the tools it works on); a session working on EDGEguide alone reads the live page with `read_artifact` before changing it.
+
+- **What goes in:** only the hand tests asked of the owner that are ready to run now (built, and deployed where they need the game), with the steps of `docs/testing.md` and the dashboard entry: a title, the build and app versions, the request numbers and dashboard ref, a "Before:" line, and numbered steps (Do / Should see); a look step is marked **Look:** with one yes/no question.
+- **Anchors:** `#edgeguide` for EDGEguide's part, its setup `#edgeguide-setup`, and the dashboard ref for each test (`#EG4`, `#EG5`).
+- **When:** republish in the same turn that a test is deployed, passes, fails or changes its steps. A passed test comes off.
