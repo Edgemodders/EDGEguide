@@ -1,0 +1,7 @@
+{
+  "title": "How do I save my mods as a loadout in EDGEdeck?",
+  "steps": [
+    { "text": "Tick the mods you want in this loadout.", "view": "edgedeck.mods" },
+    { "text": "Choose Save as new loadout... and give it a name.", "view": "edgedeck.mods", "button": "edgedeck.saveLoadout" }
+  ]
+}

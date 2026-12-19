@@ -1,0 +1,8 @@
+{
+  "title": "Where do I see which of my mods clash in EDGEdeck?",
+  "steps": [
+    { "text": "These are your mods. A tick means the mod is on.", "view": "edgedeck.mods" },
+    { "text": "Show conflicts lists the mods that change the same files.", "view": "edgedeck.mods", "button": "edgedeck.checkConflicts" },
+    { "text": "When you are happy with the list, Deploy puts your mods into the game.", "view": "edgedeck.mods", "button": "edgedeck.deploy" }
+  ]
+}
