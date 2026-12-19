@@ -78,3 +78,20 @@ Steps already seen on 2026-11-28: the tour showed and went to its last step.
 | 5.5 | Reload the second window (Command Palette, **Developer: Reload Window**) and ask again in its chat | A tour shows there; `/mcp` says edgeguide is connected |
 
 **Report:** each step, and which window each tour showed in.
+
+## Run by script, 2026-12-18 (0.0.7)
+
+In the EDGEkit session, after the owner's go to have it tested: two windows of a scratch EDGEkit 1.143.2, EDGEdeck 0.34.2 on an empty library and a fake game folder. The script started the tours through `tools/call.mjs`, in place of a chat, and pressed the Steps panel's own buttons. Run twice, 19 of 19 checks each time.
+
+| Steps | Seen |
+|---|---|
+| S1 | Both status bars say EDGEguide, with no "(other window)" |
+| 2.2 to 2.4 | Next, Back and Close work; after Close, "Tour closed" and the past tours |
+| 3.2 to 3.5 | Two past tours, newest first; Delete takes one off at once and it stays gone after a reload; Replay shows the other from step 1 |
+| 4.2, 4.3 | **Save as new loadout...** opens EDGEdeck's name box with no question before it; Escape closes it |
+| 4.5 | **Deploy** asks "Deploy?" with what it does, OK and Cancel; after Cancel the fake game folder is untouched |
+| 5.1 to 5.5, the windows' half | Each tour only in its own window; Next moves only that one; a tour shows after a reload (on a new port) and after the other window closes; a wrong key gets HTTP 401 |
+
+The same day a real Claude, started by a script with each window's variables, was asked the questions of 5.1 and 5.2 at once: each made a tour in its own window, named by the question word for word (3.1), and answered in one or two short lines (2.1).
+
+**Left, all in the chat panel:** 4.1 and 4.4 (Claude names the button in its step), 5.1, 5.2, 5.4 and 5.5 typed into a chat, and test 1.
