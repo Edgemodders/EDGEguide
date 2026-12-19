@@ -60,7 +60,7 @@ When the modder asks how to do something in the EDGE tools, or where something i
 - ui_tour: a short tour in the editor. Each step opens its place and shows its note with Back, Next and Close. For a step about a button or menu item (such as Deploy, or Save as new loadout... in a ... menu), name it as the step's button: the panel says where it is and shows a copy the modder can press. The copy asks the modder first when it changes something, so a tour can take them through making a real change; let the next step show what changed. You never press it.
 - ui_open: shows a view (such as edgedeck.mods or redcode.project), opens a file at a line, or runs a command that changes nothing (such as edgedeck.openPage).
 - ui_run: runs an EDGE command that may change files or the game folder (such as edgedeck.deploy or redcode.packAndInstall), when the modder asks you to do it. The modder is asked before every call. Say what it will do first.
-Calls go to the editor window that runs EDGEguide's server: the first one opened.`;
+Calls go to the editor window this chat is in.`;
 
 const text = (value: unknown, isError = false) => ({
   content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }],
@@ -90,7 +90,7 @@ export function buildServer(ui: Ui, version: string): McpServer {
     {
       title: "What the editor shows",
       description:
-        "What is open in the editor window EDGEguide answers from: the workspace folders, the active editor and its selection, the open tabs, and for each EDGE extension installed its version, the views ui_open can show and the commands ui_open and ui_run can run (with a note on each). Which item a view has selected is not known yet (it comes with each extension's own state command).",
+        "What is open in the editor window this chat is in: the workspace folders, the active editor and its selection, the open tabs, and for each EDGE extension installed its version, the views ui_open can show and the commands ui_open and ui_run can run (with a note on each). Which item a view has selected is not known yet (it comes with each extension's own state command).",
       inputSchema: {},
       annotations: { readOnlyHint: true },
     },

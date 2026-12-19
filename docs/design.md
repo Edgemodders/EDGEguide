@@ -4,7 +4,7 @@ title: Design
 
 # EDGEguide design
 
-**Status: draft 0.3. G0 decided by the owner on 2026-11-25 ([G0 decisions](#g0-decisions)); G1, the skeleton, built on 2026-11-26 ([G1 as built](#g1-as-built)), its hand test partly run on 2026-11-27 (a Deploy that completes is left); on the owner's laptop on 2026-11-28 it opened views and answered a plain question unprompted. Tours (`ui_tour`, 0.0.2), the first part of G3, built on 2026-11-28 at the owner's ask ([Tours](#tours)) and seen working on the laptop the same day, as were the past tours with Replay (0.0.3); 0.0.4 titles each past tour with the modder's question, 0.0.5 adds Delete, and 0.0.6 knows every toolbar and ... menu item and lets the modder press a step's button in the panel (asking OK before a change); none tried yet. No release.** Created on 2026-10-26 from the EDGEkit session, after EDGEchat asked for it in [EDGEkit#6](https://github.com/Edgemodders/EDGEkit/issues/6) and the user decided it is an extension of its own, named EDGEguide.
+**Status: draft 0.3. G0 decided by the owner on 2026-11-25 ([G0 decisions](#g0-decisions)); G1, the skeleton, built on 2026-11-26 ([G1 as built](#g1-as-built)), its hand test partly run on 2026-11-27 (a Deploy that completes is left); on the owner's laptop on 2026-11-28 it opened views and answered a plain question unprompted. Tours (`ui_tour`, 0.0.2), the first part of G3, built on 2026-11-28 at the owner's ask ([Tours](#tours)) and seen working on the laptop the same day, as were the past tours with Replay (0.0.3); **From 0.0.7 (2026-12-18) every window has its own server, with no sign-in ([A server in each window](#a-server-in-each-window)).** 0.0.4 titles each past tour with the modder's question, 0.0.5 adds Delete, and 0.0.6 knows every toolbar and ... menu item and lets the modder press a step's button in the panel (asking OK before a change); none tried yet. No release.** Created on 2026-10-26 from the EDGEkit session, after EDGEchat asked for it in [EDGEkit#6](https://github.com/Edgemodders/EDGEkit/issues/6) and the user decided it is an extension of its own, named EDGEguide.
 
 ## What EDGEguide is
 
@@ -87,6 +87,8 @@ Phases are G0 to G4, so they do not clash with the other repos' phases.
 
 Proposed on 2026-10-26, with EDGEchat's view from the plugin's side; **decided by the owner on 2026-11-25** in the EDGEchat session (EDGEguide has no session of its own yet), as proposed but for the port: 41821 has been REDnode's since 0.57.1 (2026-11-04), for a host run from its repo or by a test (REDnode's `docs/mcp.md`), so EDGEguide takes **41822**, unused in the EDGE repos (checked 2026-11-25).
 
+**Changed on 2026-12-18** (the owner): the port, the sign-in, which window, several windows and the listening window's closing, below, are replaced by [A server in each window](#a-server-in-each-window).
+
 | Question | Decided | Why |
 |---|---|---|
 | The port | **41822**, fixed, beside REDnode's 41820 (the game's) and 41821 (REDnode run from its repo or by a test, since 0.57.1). 41821 was proposed on 2026-10-26, before REDnode took it | EDGEchat's plugin entry is then the URL alone, like `rednode`'s: `{ "type": "http", "url": "http://127.0.0.1:41822/mcp" }`. EDGEchat adds it in G4 |
@@ -101,7 +103,7 @@ Proposed on 2026-10-26, with EDGEchat's view from the plugin's side; **decided b
 
 ## G1 as built
 
-Built on 2026-11-26 in the EDGEkit session (the owner asked to start building), version 0.0.1, not published. 11 tests pass (`npm test`): the Host and Origin guards, the whole OAuth sign-in as Claude Code does it (register, authorize, the modder's answer, token, refresh used once, denial, sign-out), the three tools through the MCP SDK's own client, and a second window taking the port over when the first closes. The hand test in the editor (the G1 row above) ran on 2026-11-27, all but a completed Deploy (below).
+Built on 2026-11-26 in the EDGEkit session (the owner asked to start building), version 0.0.1, not published. From 0.0.7 the server and the sign-in below are replaced ([A server in each window](#a-server-in-each-window)). 11 tests pass (`npm test`): the Host and Origin guards, the whole OAuth sign-in as Claude Code does it (register, authorize, the modder's answer, token, refresh used once, denial, sign-out), the three tools through the MCP SDK's own client, and a second window taking the port over when the first closes. The hand test in the editor (the G1 row above) ran on 2026-11-27, all but a completed Deploy (below).
 
 | Part | File | As built |
 |---|---|---|
@@ -119,7 +121,7 @@ Settled while building:
 | An extension listing commands that are not its own | **Dropped.** A contract keeps only the views and commands its extension contributes in its own `package.json`; `ui_state` names what was dropped | Any installed extension can write an `edgeguide` key, so without this one could put a VS Code command such as the terminal's on the allow-list |
 | A command entry with no `changes` | **Counts as a change** | A mistake then asks rather than not |
 | The EDGE extensions before G2 | **A starting contract inside EDGEguide**, replaced whole by an extension's own key | G1's test needs EDGEdeck's Deploy on the allow-list, and EDGEguide does not change the other repos. Only commands that work with no argument: a tree item's commands take the item, so they wait for G2's `reveal` |
-| Which window answers | **The window that listens, for now.** Calls going to the focused window, through a local channel from the other windows ([G0 decisions](#g0-decisions)), are still to build, before G4 | One window is enough for G1's test |
+| Which window answers | **The window that listens, for now.** Since 0.0.7 each window answers its own chats ([A server in each window](#a-server-in-each-window)) | One window is enough for G1's test |
 
 The G1 hand test: install `edgeguide-0.0.1.vsix` (`npm run package`) in EDGEkit or VS Code; `claude mcp add --transport http --scope user edgeguide http://127.0.0.1:41822/mcp`; in Claude Code, `/mcp`, **edgeguide**, **Authenticate**, compare the codes and **Allow**; ask Claude to show EDGEdeck's mods, then to deploy: Claude Code asks before `ui_run`, and EDGEdeck deploys.
 
@@ -159,6 +161,31 @@ Why a panel, not a toast (read in Code - OSS 1.143.1, 2026-11-28): `notification
 No command opens a view's ... menu or any toolbar menu (searched in Code - OSS 1.143.1's `workbench/browser/parts/views` and actions, 2026-11-28), so in VS Code a tour cannot open the menu for the modder; the panel's copy of the button stands in for it.
 
 Left for G3: in EDGEkit, opening the ... menu with the item marked, and the note drawn beside the button itself (`edgekit.pointAt`, in EDGEkit's workbench: the button found from the step's `menu`, `view` and title; the activity bar icon or the view's header otherwise), with the Steps panel kept for VS Code; inside webviews, through their owners.
+
+## A server in each window
+
+Built on 2026-12-18 (version 0.0.7, not published), at the owner's ask: with several editor windows open, guidance must show in the window the modder asked in ("if I am using EDGEwave in one window and want guidance I want it to happen there, not in some other window that may be using EDGEmat"). Until 0.0.6 one window answered for every Claude Code chat on the PC. The owner's idea, in place of passing calls between windows: each window runs its own server, and each window's Claude Code uses its own.
+
+| Part | File | As built |
+|---|---|---|
+| The server | `src/server.ts` | One per window, on a random free port from 42000 to 48999, with a random 256-bit key, both new at every start. A taken port (or one Windows keeps for itself) is replaced by another. `Host` and `Origin` are checked as before; `/mcp` needs this window's key and answers 401 otherwise, with no sign-in offered |
+| How Claude finds it | `src/extension.ts` | `EDGEGUIDE_PORT` and `EDGEGUIDE_KEY` in the extension host's environment. A window's extensions share that one process, and Claude Code's extension starts each chat with a copy of its environment. The window's terminals get both too (`environmentVariableCollection`, not kept between starts), for a `claude` started there |
+| The server entry | Claude Code's | The same for every window: the address `http://127.0.0.1:${EDGEGUIDE_PORT:-41822}/mcp` and the header `Authorization: Bearer ${EDGEGUIDE_KEY:-none}`. Claude Code fills in the variables. Nothing listens on 41822: it only gives a chat without the variables a plain "failed to connect" |
+| Starting early | `package.json` | EDGEguide starts with the window (`*`) and sets the variables before anything else, so a chat the window reopens has them |
+| The sign-in | `src/oauth.ts`, removed | The key replaces it: only what a window starts gets its key. Any program the modder runs can read another's environment, as it could read the sign-ins file before, so this is no weaker. **Sign Out an Assistant...** goes with it |
+
+| When | What the modder sees |
+|---|---|
+| A chat opened before EDGEguide was installed or updated | "Failed to connect" in `/mcp`. Reconnecting does not help, as a running chat keeps the environment it started with: start a new chat |
+| The window is reloaded | Its chats start again with the new port and key. A `claude` left running in a terminal needs a new terminal |
+| Another window closes | Nothing |
+| A `claude` started outside the editor | No EDGEguide: there is no window to show things in |
+
+Tested before building (2026-12-18, Claude Code 2.1.351 and its extension 2.1.352, scratch profiles): the variables, with their defaults, are filled in for an entry from `--mcp-config`, from `--scope user` and from a plugin's `.mcp.json`; a wrong key gives "Server rejected the configured Authorization header (HTTP 401)" and no sign-in.
+
+Tested as built (the same day, by script: two windows of a scratch EDGEkit 1.143.2, EDGEdeck 0.34.2 on an empty library and a fake game folder): each window's chats and terminals got their own window's port and key; a real Claude asked a question with each window's values at the same moment, and each tour showed in its own window only; one window's key was refused by the other; closing one window stopped its server within a second and left the other's running; after a restart every chat had the values (only Claude Code's folder-trust check had started before them). In those two questions Claude was started by the script, not typed to in the chat panel: that is the hand test ([test 5](testing.html)).
+
+**EDGEchat's part:** the plugin carries the entry above, its instructions name EDGEguide, and `/edge:setup` says what to do when it is not connected. Only once EDGEguide is published: until then every EDGEchat user would see a server that fails.
 
 ## Releasing
 

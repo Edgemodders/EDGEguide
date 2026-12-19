@@ -1,39 +1,48 @@
-// EDGEguide's MCP server: Streamable HTTP on 127.0.0.1:41822/mcp, stateless, JSON responses, as
-// REDnode's (packages/overlay/mcp.js). Every request must name this server in Host, and a browser's
-// Origin must be the server too, so a web page cannot reach it (DNS rebinding included). /mcp needs
-// a Bearer token from the OAuth sign-in (oauth.ts).
+// EDGEguide's MCP server: Streamable HTTP on 127.0.0.1, stateless, JSON responses, as REDnode's
+// (packages/overlay/mcp.js). Every editor window runs its own, on a port of its own and with a key of
+// its own (design, "A server in each window"), so a chat's guidance shows in the window it is in. Both
+// reach the Claude Code of that window through its environment (EDGEGUIDE_PORT, EDGEGUIDE_KEY), which
+// Claude Code puts into the server's address and Authorization header.
 //
-// One editor window listens (design, "G0 decisions"): the port is fixed, so the first window to
-// start takes it and the others try again every 10 s, taking over when that window closes.
+// Every request must name this server in Host, and a browser's Origin must be the server too, so a web
+// page cannot reach it (DNS rebinding included), and carry this window's key.
 // No vscode import: the tests run it in plain Node.
 
+import * as crypto from "node:crypto";
 import * as http from "node:http";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import type { OAuth } from "./oauth";
 
-export const DefaultPort = 41822;
-const RetryMs = 10 * 1000;
+/** The variables a window's Claude Code finds its EDGEguide by. */
+export const PortVariable = "EDGEGUIDE_PORT";
+export const KeyVariable = "EDGEGUIDE_KEY";
 
-export interface Who {
-  /** The signed-in client's name, such as "Claude Code (plugin:edge:edgeguide)". */
-  name: string;
-  client: string;
-}
+// Below Windows' own range for outgoing connections (49152 and up), so a pick is rarely taken.
+const FirstPort = 42000;
+const LastPort = 48999;
+const MaxTries = 20;
 
 export interface ServerHost {
-  port: number;
-  /** How often a window that waits for the port tries again; 10 s unless a test sets it. */
-  retryMs?: number;
-  oauth: OAuth;
   log(line: string): void;
   /** A new MCP server with EDGEguide's tools, one per request (stateless). */
-  build(who: Who): McpServer;
-  /** Listening started or stopped, or the port is held by another window or program. */
+  build(): McpServer;
+  /**
+   * The port and key, for the environment of what this window starts. Called inside start(), before
+   * listening, because Claude Code may start a chat in the same moment; again if the port was taken.
+   */
+  announce(port: number, key: string): void;
+  /** Listening started or stopped, or a chat used the server. */
   changed?(state: ServerState): void;
+  /** Picks a port to try; a random one unless a test sets it. */
+  pickPort?(): number;
 }
 
-export type ServerState = { listening: true; port: number } | { listening: false; port: number; waiting: boolean };
+export interface ServerState {
+  listening: boolean;
+  port: number;
+  /** When a chat last called this window's server (ms), or null. */
+  lastUsed: number | null;
+}
 
 export interface GuideServer {
   start(): void;
@@ -41,40 +50,37 @@ export interface GuideServer {
   state(): ServerState;
 }
 
-export function createServer(host: ServerHost): GuideServer {
-  let server: http.Server | null = null;
-  let retry: NodeJS.Timeout | null = null;
-  let stopped = true;
-  let waiting = false;
-  let listening = false;
-  const here = [`127.0.0.1:${host.port}`, `localhost:${host.port}`];
-  const retryMs = host.retryMs ?? RetryMs;
+const digest = (s: string) => crypto.createHash("sha256").update(s).digest();
 
-  const state = (): ServerState => (listening ? { listening: true, port: host.port } : { listening: false, port: host.port, waiting });
+export function createServer(host: ServerHost): GuideServer {
+  const key = crypto.randomBytes(32).toString("base64url");
+  const expected = digest(`Bearer ${key}`);
+  const pick = host.pickPort ?? (() => crypto.randomInt(FirstPort, LastPort + 1));
+  let server: http.Server | null = null;
+  let port = 0;
+  let tries = 0;
+  let stopped = true;
+  let listening = false;
+  let lastUsed: number | null = null;
+
+  const state = (): ServerState => ({ listening, port, lastUsed });
 
   async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
-    const url = new URL(req.url ?? "/", "http://localhost");
+    const here = [`127.0.0.1:${port}`, `localhost:${port}`];
     const origin = req.headers.origin;
     if (!here.includes(req.headers.host ?? "") || (origin && origin !== "null" && !here.some((h) => origin === `http://${h}`))) {
       res.writeHead(403).end();
       return;
     }
-    const base = `http://${req.headers.host}`;
-    if (await host.oauth.route(req, res, url, base)) return;
-    if (url.pathname !== "/mcp") {
+    if (new URL(req.url ?? "/", "http://localhost").pathname !== "/mcp") {
       res.writeHead(404).end();
       return;
     }
-    const auth = req.headers.authorization ?? "";
-    const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-    const signedIn = host.oauth.check(token);
-    if (!signedIn) {
-      res
-        .writeHead(401, { "content-type": "application/json", "www-authenticate": `Bearer resource_metadata="${base}/.well-known/oauth-protected-resource"` })
-        .end(JSON.stringify({ error: "A valid token is required" }));
+    if (!crypto.timingSafeEqual(digest(req.headers.authorization ?? ""), expected)) {
+      // Claude Code shows this text in /mcp. No WWW-Authenticate: there is nothing to sign in to.
+      res.writeHead(401, { "content-type": "text/plain" }).end("This is not the key of this editor window's EDGEguide. Start a new chat in the window.");
       return;
     }
-    host.oauth.used(signedIn.client);
     if (req.method !== "POST") {
       res.writeHead(405, { allow: "POST" }).end(); // stateless: no server-sent stream, no sessions
       return;
@@ -88,7 +94,9 @@ export function createServer(host: ServerHost): GuideServer {
       res.writeHead(400).end();
       return;
     }
-    const mcp = host.build({ name: signedIn.name, client: signedIn.client });
+    lastUsed = Date.now();
+    host.changed?.(state());
+    const mcp = host.build();
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
@@ -110,31 +118,26 @@ export function createServer(host: ServerHost): GuideServer {
 
   function listen() {
     if (stopped) return;
+    tries += 1;
+    port = pick();
+    host.announce(port, key);
     const s = http.createServer((req, res) => void handle(req, res));
     server = s;
     s.on("error", (err: NodeJS.ErrnoException) => {
       if (server === s) server = null;
       listening = false;
-      if (err.code !== "EADDRINUSE") {
-        host.log(`Could not listen on port ${host.port}: ${err.message}`);
-        host.changed?.(state());
+      // Taken, or in a range Windows keeps for itself (Hyper-V's): another one.
+      if ((err.code === "EADDRINUSE" || err.code === "EACCES") && tries < MaxTries) {
+        host.log(`Port ${port} is not free (${err.code}); trying another`);
+        listen();
         return;
       }
-      if (!waiting) {
-        waiting = true;
-        host.log(`Port ${host.port} is in use, most likely by EDGEguide in another editor window; trying again every ${retryMs / 1000} s`);
-        host.changed?.(state());
-      }
-      if (retry) clearTimeout(retry);
-      retry = setTimeout(() => {
-        retry = null;
-        if (!stopped && !server) listen();
-      }, retryMs);
+      host.log(`Could not listen on port ${port}: ${err.message}`);
+      host.changed?.(state());
     });
-    s.listen(host.port, "127.0.0.1", () => {
-      waiting = false;
+    s.listen(port, "127.0.0.1", () => {
       listening = true;
-      host.log(`MCP server on http://127.0.0.1:${host.port}/mcp`);
+      host.log(`MCP server on http://127.0.0.1:${port}/mcp, for this window's chats`);
       host.changed?.(state());
     });
   }
@@ -143,13 +146,11 @@ export function createServer(host: ServerHost): GuideServer {
     start() {
       if (!stopped) return;
       stopped = false;
+      tries = 0;
       listen();
     },
     async stop() {
       stopped = true;
-      if (retry) clearTimeout(retry);
-      retry = null;
-      waiting = false;
       const s = server;
       server = null;
       if (!s) return;

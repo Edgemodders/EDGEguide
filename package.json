@@ -2,7 +2,7 @@
   "name": "edgeguide",
   "displayName": "EDGEguide",
   "description": "Lets Claude Code show you the EDGE tools for Cyberpunk 2077 modding in your editor: it opens the right view, and runs the tools' own commands while you watch, asking before anything that changes files.",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "publisher": "edgemodders",
   "license": "MIT",
   "preview": true,
@@ -35,7 +35,7 @@
   },
   "main": "./dist/extension.js",
   "activationEvents": [
-    "onStartupFinished"
+    "*"
   ],
   "contributes": {
     "viewsContainers": {
@@ -63,11 +63,6 @@
         "category": "EDGEguide"
       },
       {
-        "command": "edgeguide.signOut",
-        "title": "Sign Out an Assistant...",
-        "category": "EDGEguide"
-      },
-      {
         "command": "edgeguide.showLog",
         "title": "Show Log",
         "category": "EDGEguide"
@@ -80,7 +75,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node esbuild.mjs --tests && node --test \"dist-test/*.test.cjs\"",
     "vscode:prepublish": "node esbuild.mjs --production",
-    "package": "vsce package --no-dependencies --readme-path README.marketplace.md"
+    "package": "vsce package --no-dependencies --allow-star-activation --readme-path README.marketplace.md"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",

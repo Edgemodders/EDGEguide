@@ -1,14 +1,12 @@
 // EDGEguide: lets Claude Code show a modder the EDGE tools in the editor (design.md). The extension
-// runs the MCP server (server.ts) with its sign-in (oauth.ts) and gives the tools (tools.ts) the
-// editor: views, files, commands and what is open.
+// runs this window's own MCP server (server.ts) and gives the tools (tools.ts) the editor: views,
+// files, commands and what is open.
 
 import * as fs from "node:fs";
-import * as os from "node:os";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { findCommand, pressAsks, readContracts } from "./contract";
-import { createOAuth, type OAuth, type PendingRequest } from "./oauth";
-import { createServer, DefaultPort, type GuideServer, type ServerState } from "./server";
+import { createServer, KeyVariable, PortVariable, type GuideServer, type ServerState } from "./server";
 import { buildServer, type TourStep, type Ui } from "./tools";
 import { Tour, TourViewId } from "./tour";
 
@@ -17,11 +15,6 @@ const CommandWaitMs = 20 * 1000;
 
 let server: GuideServer | undefined;
 let tour: Tour | undefined;
-
-/** Where the sign-ins are kept: one file for every editor on this PC, EDGEkit and VS Code alike. */
-export function signInFile(): string {
-  return path.join(process.env.APPDATA ?? path.join(os.homedir(), ".config"), "Edgemodders", "EDGEguide", "sign-ins.json");
-}
 
 /** A command's result, short enough to hand back to the assistant. */
 function summarize(value: unknown): unknown {
@@ -137,6 +130,27 @@ export function activate(context: vscode.ExtensionContext) {
   const say = (line: string) => log.appendLine(`${new Date().toISOString()} ${line}`);
   const version = String(context.extension.packageJSON.version ?? "0.0.0");
 
+  // First of all, with nothing awaited before it: a window's extensions run in one process, and Claude Code
+  // starts its chats with a copy of that process's environment, so the port and key must be in it by then
+  // (design, "A server in each window"). The window's terminals get them too, for a claude started there.
+  // Not persistent: they are new at every start.
+  const terminals = context.environmentVariableCollection;
+  terminals.persistent = false;
+  terminals.description = "EDGEguide: lets a claude started here show things in this window";
+  let show: (state: ServerState) => void = () => undefined;
+  server = createServer({
+    log: say,
+    build: () => buildServer(ui, version),
+    announce: (port, key) => {
+      for (const [name, value] of [[PortVariable, String(port)], [KeyVariable, key]]) {
+        process.env[name] = value;
+        terminals.replace(name, value);
+      }
+    },
+    changed: (state) => show(state),
+  });
+  server.start();
+
   // Past tours are kept for the modder, across windows and restarts (the extension's global state).
   tour = new Tour(showStep, say, context.globalState, pressButton);
   context.subscriptions.push(tour, vscode.window.registerWebviewViewProvider(TourViewId, tour, { webviewOptions: { retainContextWhenHidden: true } }));
@@ -144,67 +158,20 @@ export function activate(context: vscode.ExtensionContext) {
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 0);
   status.command = "edgeguide.status";
   context.subscriptions.push(status);
-  const show = (state: ServerState) => {
-    status.text = state.listening ? "$(compass) EDGEguide" : "$(compass) EDGEguide (other window)";
-    status.tooltip = state.listening
-      ? `EDGEguide's server for Claude Code: http://127.0.0.1:${state.port}/mcp (this window answers)`
-      : state.waiting
-        ? `Port ${state.port} is in use, most likely by EDGEguide in another window, which answers. This window takes over when it closes.`
-        : `EDGEguide's server is not running.`;
+  show = (state) => {
+    status.text = state.listening ? "$(compass) EDGEguide" : "$(compass) EDGEguide (not running)";
+    status.tooltip = state.listening ? "EDGEguide: Claude Code chats in this window can show you things here" : "EDGEguide's server is not running in this window. EDGEguide: Show Log says why.";
     status.show();
   };
-
-  // The modder allows each sign-in here, after checking the code in the browser.
-  const ask = async (oauth: OAuth, request: PendingRequest) => {
-    const pick = await vscode.window.showInformationMessage(
-      `${request.client} asks to use EDGEguide, which lets it show you the EDGE tools here: open views and files, and run the EDGE extensions' commands (it asks before each one that changes something).`,
-      { modal: true, detail: `Allow only if your browser shows the code ${request.code}.` },
-      "Allow",
-      "Deny",
-    );
-    oauth.answer(pick === "Allow");
-  };
-  const oauth: OAuth = createOAuth({
-    file: signInFile(),
-    log: say,
-    onPending: (request) => {
-      if (request) void ask(oauth, request);
-    },
-  });
-
-  server = createServer({
-    port: DefaultPort,
-    oauth,
-    log: say,
-    build: () => buildServer(ui, version),
-    changed: show,
-  });
-  server.start();
   show(server.state());
 
   context.subscriptions.push(
     vscode.commands.registerCommand("edgeguide.status", async () => {
       const state = server?.state();
-      const clients = oauth.clients();
-      const where = state?.listening
-        ? `This window answers on http://127.0.0.1:${state.port}/mcp.`
-        : `Another window answers on port ${state?.port ?? DefaultPort} (or another program holds it). This one takes over when it closes.`;
-      const who = clients.length ? `Signed in: ${clients.map((c) => c.name).join(", ")}.` : "No assistant is signed in yet.";
-      const pick = await vscode.window.showInformationMessage(`EDGEguide. ${where} ${who}`, "Show Log", ...(clients.length ? ["Sign Out an Assistant..."] : []));
+      const used = state?.lastUsed ? `A chat last used it at ${new Date(state.lastUsed).toLocaleTimeString()}.` : "No chat has used it yet. A chat that was open before this window's EDGEguide started cannot: start a new one.";
+      const what = state?.listening ? `This window's own EDGEguide is ready (port ${state.port}). ${used}` : "EDGEguide is not running in this window.";
+      const pick = await vscode.window.showInformationMessage(what, "Show Log");
       if (pick === "Show Log") log.show(true);
-      if (pick === "Sign Out an Assistant...") await vscode.commands.executeCommand("edgeguide.signOut");
-    }),
-    vscode.commands.registerCommand("edgeguide.signOut", async () => {
-      const clients = oauth.clients();
-      if (!clients.length) {
-        void vscode.window.showInformationMessage("EDGEguide: no assistant is signed in.");
-        return;
-      }
-      const pick = await vscode.window.showQuickPick(
-        clients.map((c) => ({ label: c.name, description: c.lastUsed ? `last used ${new Date(c.lastUsed).toLocaleString()}` : undefined, id: c.id })),
-        { placeHolder: "Sign out which assistant? It asks you again the next time it connects." },
-      );
-      if (pick && oauth.revoke(pick.id)) void vscode.window.showInformationMessage(`EDGEguide: signed out ${pick.label}.`);
     }),
     vscode.commands.registerCommand("edgeguide.showLog", () => log.show(true)),
     { dispose: () => void server?.stop() },

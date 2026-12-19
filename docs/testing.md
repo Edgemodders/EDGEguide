@@ -1,17 +1,16 @@
 # Hand tests
 
-The tests that need a person at the editor. The unit tests (`npm test`, 13 since 0.0.6) cover the server, the sign-in, the tools' checks, tour titles and button places; these cover what only shows on screen. Results go in the [design](design.html) ("G1 as built", "Tours") and on the dashboard.
+The tests that need a person at the editor. The unit tests (`npm test`, 12 since 0.0.7) cover the server, the window's key, two windows side by side, the tools' checks, tour titles and button places; these cover what only shows on screen. Results go in the [design](design.html) ("G1 as built", "Tours") and on the dashboard.
 
-Written 2026-12-04 from the design's "G1 as built" and "Tours". None of the four has a step a script can run: each needs Claude Code signed in.
+Written 2026-12-04 from the design's "G1 as built" and "Tours". Each needs Claude Code signed in. Test 5 was added on 2026-12-18 with 0.0.7, which also changed the setup: no sign-in, and any number of windows.
 
 ## Setup, for every test
 
 | Step | Do | Expect |
 |---|---|---|
-| S1 | Install `edgeguide-0.0.6.vsix` (in the EDGEguide repo, or `npm run package`) in EDGEkit or VS Code: Extensions view, **...**, **Install from VSIX...**. Reload the window | The status bar shows **EDGEguide** with a compass |
-| S2 | Only once per PC: in a terminal, `claude mcp add --transport http --scope user edgeguide http://127.0.0.1:41822/mcp` | Claude Code lists `edgeguide` in `/mcp` |
-| S3 | In Claude Code, `/mcp`, **edgeguide**, **Authenticate** | The browser and the editor show the same code; **Allow** in the editor; "Signed in and connected to edgeguide" |
-| S4 | Keep one editor window open with EDGEguide | Only one window listens on port 41822 (calls going to the focused window are not built yet) |
+| S1 | Install `edgeguide-0.0.7.vsix` (in the EDGEguide repo, or `npm run package`) in EDGEkit or VS Code: Extensions view, **...**, **Install from VSIX...**. Reload every open window | Every window's status bar shows **EDGEguide** with a compass, and no "(other window)" |
+| S2 | Only once per PC, in PowerShell or Git Bash, on one line: `claude mcp add --transport http --scope user edgeguide 'http://127.0.0.1:${EDGEGUIDE_PORT:-41822}/mcp' --header 'Authorization: Bearer ${EDGEGUIDE_KEY:-none}'`. If it says edgeguide exists already, first `claude mcp remove --scope user edgeguide` | "Added HTTP MCP server edgeguide" |
+| S3 | Start a new Claude Code chat in the window, then `/mcp` | **edgeguide** is connected, with no sign-in |
 
 Start each test in a new Claude Code chat, and don't name EDGEguide in the question: the modder doesn't know it.
 
@@ -65,3 +64,17 @@ Steps already seen on 2026-11-28: the tour showed and went to its last step.
 | 4.5 | Press it | The editor asks "Deploy?" with what it does, and OK. **Cancel**: nothing runs (OK would deploy to the game folder) |
 
 **Report:** each step, and anything Claude pressed or ran by itself (it should press nothing).
+
+## 5. Each window its own (0.0.7)
+
+**Before:** two editor windows open on different folders, with a Claude Code chat started in each after the setup. Nothing here changes anything.
+
+| Step | Do | Expect |
+|---|---|---|
+| 5.1 | In the first window's chat, ask "Where do I see which of my mods clash in EDGEdeck?" | The tour shows in the first window. Nothing changes in the second |
+| 5.2 | In the second window's chat, ask "How do I save my mods as a loadout in EDGEdeck?" | Its own tour shows in the second window. The first window still shows its tour, at the step it was at |
+| 5.3 | **Next** in the second window | Only the second window moves on |
+| 5.4 | Close the first window, then ask a how-to question in the second window's chat | A new tour shows there, with no reconnecting |
+| 5.5 | Reload the second window (Command Palette, **Developer: Reload Window**) and ask again in its chat | A tour shows there; `/mcp` says edgeguide is connected |
+
+**Report:** each step, and which window each tour showed in.

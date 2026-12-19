@@ -10,3 +10,5 @@
 
 **Press it here** (0.0.6, not published). A step about a button or menu item, such as **Save as new loadout...** in the Mods view's ... menu, shows a copy of it in the Steps panel. Pressing it does what choosing it there does; for one that changes something, such as **Deploy**, the editor asks you first and it runs only after OK. A tour can now point at every button and menu item in the EDGE tools' views, not just a few of EDGEdeck's.
 
+**Each window its own** (0.0.7, not published). With several editor windows open, Claude now shows you things in the window you ask in; before, one window answered for all of them. There is no sign-in any more: each window gives its own chats its address and key. If you added EDGEguide to Claude Code before, remove it and add it again with the new command (the README, "Connect Claude Code"), then start new chats.
+
