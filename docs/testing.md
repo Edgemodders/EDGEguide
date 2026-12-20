@@ -8,7 +8,7 @@ Written 2026-12-04 from the design's "G1 as built" and "Tours". Each needs Claud
 
 | Step | Do | Expect |
 |---|---|---|
-| S1 | Install `edgeguide-0.0.7.vsix` (in the EDGEguide repo, or `npm run package`) in EDGEkit or VS Code: Extensions view, **...**, **Install from VSIX...**. Reload every open window | Every window's status bar shows **EDGEguide** with a compass, and no "(other window)" |
+| S1 | Install `edgeguide-0.0.8.vsix` (in the EDGEguide repo, or `npm run package`) in EDGEkit or VS Code: Extensions view, **...**, **Install from VSIX...**. Reload every open window | Every window's status bar shows **EDGEguide** with a compass, and no "(other window)" |
 | S2 | Only once per PC, in PowerShell or Git Bash, on one line: `claude mcp add --transport http --scope user edgeguide 'http://127.0.0.1:${EDGEGUIDE_PORT:-41822}/mcp' --header 'Authorization: Bearer ${EDGEGUIDE_KEY:-none}'`. If it says edgeguide exists already, first `claude mcp remove --scope user edgeguide` | "Added HTTP MCP server edgeguide" |
 | S3 | Start a new Claude Code chat in the window, then `/mcp` | **edgeguide** is connected, with no sign-in |
 
@@ -78,6 +78,12 @@ Steps already seen on 2026-11-28: the tour showed and went to its last step.
 | 5.5 | Reload the second window (Command Palette, **Developer: Reload Window**) and ask again in its chat | A tour shows there; `/mcp` says edgeguide is connected |
 
 **Report:** each step, and which window each tour showed in.
+
+## Run by script, 2026-12-19 (0.0.8)
+
+The same steps as below in two windows of a scratch EDGEkit 1.143.3 with EDGEdeck 0.37.0, 19 of 19 again, and three checks of the buttons' states (`media/buttons.css`, EDGEfx's): yellow border and text when pointed at, a stronger fill when held, the main button's words unchanged, no answer from a button that cannot be used, and a flash on each click that is gone after 0.1 s. Not seen by a person yet.
+
+EDGEdeck's `vortexStagingPath` pointed at a folder with one mod: on the real one (19,320 files in 15,130 folders) EDGEdeck 0.37.0 counts every file as it starts, for 20 to 25 s on the dev PC, and no other extension that starts after it runs until it is done.
 
 ## Run by script, 2026-12-18 (0.0.7)
 

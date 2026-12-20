@@ -12,3 +12,5 @@
 
 **Each window its own** (0.0.7, not published). With several editor windows open, Claude now shows you things in the window you ask in; before, one window answered for all of them. There is no sign-in any more: each window gives its own chats its address and key. If you added EDGEguide to Claude Code before, remove it and add it again with the new command (the README, "Connect Claude Code"), then start new chats.
 
+**Buttons that answer** (0.0.8, not published). The Steps panel's buttons turn yellow when you point at them and flash when you press them, as in the other EDGE tools.
+

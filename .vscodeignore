@@ -8,6 +8,7 @@ docs/**
 src/**
 test/**
 tools/**
+media/buttons.css
 dist-test/**
 dist/**/*.map
 node_modules/**

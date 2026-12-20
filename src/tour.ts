@@ -6,6 +6,7 @@
 import * as crypto from "node:crypto";
 import * as vscode from "vscode";
 import type { TourStep } from "./tools";
+import buttons from "../media/buttons.css";
 
 export interface TourState {
   title: string;
@@ -209,19 +210,18 @@ function page(cspSource: string): string {
   #pressRow { margin: 0 0 10px; }
   #pressRow small { opacity: 0.7; }
   .row { display: flex; gap: 8px; }
-  button { font-family: inherit; font-size: 1em; padding: 4px 14px; border: none; border-radius: 2px; cursor: pointer;
-    background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
-  button:hover { background: var(--vscode-button-hoverBackground); }
-  button.secondary { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); }
-  button.secondary:hover { background: var(--vscode-button-secondaryHoverBackground); }
-  button:disabled { opacity: 0.4; cursor: default; }
+  /* The shapes are ours; how a button answers is media/buttons.css, the same in every EDGE tool, which needs a border. */
+  button { font-family: inherit; font-size: 1em; padding: 3px 13px; border: 1px solid transparent; border-radius: 2px; cursor: pointer;
+    background-color: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); }
+  button.main { background-color: var(--vscode-button-background); color: var(--vscode-button-foreground); }
   [hidden] { display: none !important; }
   #past h3 { font-size: 0.85em; font-weight: normal; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.05em; margin: 12px 0 4px; }
   #past ol { margin: 0; padding-left: 1.6em; }
   #past li { margin: 3px 0; }
   #past li span { margin-right: 10px; }
   #past li small { opacity: 0.7; margin-right: 10px; }
-  #past button { padding: 1px 10px; font-size: 0.9em; margin-right: 6px; }
+  #past button { padding: 0 9px; font-size: 0.9em; margin-right: 6px; }
+${buttons}
 </style>
 </head>
 <body>
@@ -230,12 +230,12 @@ function page(cspSource: string): string {
   <div id="count"></div>
   <p id="text"></p>
   <p id="button" hidden>Look for <b></b><span id="place"></span></p>
-  <p id="pressRow" hidden><button id="press" title="The same as choosing it there. It asks you first when it changes something."></button> <small>or press it here</small></p>
+  <p id="pressRow" hidden><button id="press" class="main" title="The same as choosing it there. It asks you first when it changes something."></button> <small>or press it here</small></p>
   <p id="problem" hidden></p>
   <div class="row">
-    <button id="back" class="secondary">Back</button>
-    <button id="next">Next</button>
-    <button id="close" class="secondary">Close</button>
+    <button id="back">Back</button>
+    <button id="next" class="main">Next</button>
+    <button id="close">Close</button>
   </div>
 </div>
 <div id="rest">
@@ -248,6 +248,13 @@ function page(cspSource: string): string {
 <script nonce="${nonce}">
   const vscode = acquireVsCodeApi();
   const $ = (id) => document.getElementById(id);
+  // buttons.css's flash on each click, a script's too.
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    b.classList.add("hit");
+    setTimeout(() => b.classList.remove("hit"), 100);
+  }, true);
   for (const id of ["back", "next", "close", "press"]) $(id).addEventListener("click", () => vscode.postMessage({ type: id }));
   $("list").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-act]");
@@ -255,7 +262,6 @@ function page(cspSource: string): string {
   });
   function button(label, act, when, tip) {
     const b = document.createElement("button");
-    b.className = "secondary";
     b.textContent = label;
     b.dataset.act = act;
     b.dataset.when = when;

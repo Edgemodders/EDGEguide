@@ -10,7 +10,7 @@ const watch = process.argv.includes("--watch");
 const tests = process.argv.includes("--tests");
 const production = process.argv.includes("--production");
 
-const common = { bundle: true, sourcemap: !production, minify: production, logLevel: "info", platform: "node", format: "cjs", target: "node20" };
+const common = { bundle: true, sourcemap: !production, minify: production, logLevel: "info", platform: "node", format: "cjs", target: "node20", loader: { ".css": "text" } };
 
 const extension = {
   ...common,
