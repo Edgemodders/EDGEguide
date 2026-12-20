@@ -5,6 +5,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import { ConnectCommand, ConnectDetail } from "./connect";
 import { findCommand, pressAsks, readContracts } from "./contract";
 import { createServer, KeyVariable, PortVariable, type GuideServer, type ServerState } from "./server";
 import { buildServer, type TourStep, type Ui } from "./tools";
@@ -172,6 +173,12 @@ export function activate(context: vscode.ExtensionContext) {
       const what = state?.listening ? `This window's own EDGEguide is ready (port ${state.port}). ${used}` : "EDGEguide is not running in this window.";
       const pick = await vscode.window.showInformationMessage(what, "Show Log");
       if (pick === "Show Log") log.show(true);
+    }),
+    vscode.commands.registerCommand("edgeguide.mcpSetup", async () => {
+      const pick = await vscode.window.showInformationMessage("Connect Claude Code to EDGEguide", { modal: true, detail: ConnectDetail }, "Copy the Line");
+      if (pick !== "Copy the Line") return;
+      await vscode.env.clipboard.writeText(ConnectCommand);
+      void vscode.window.showInformationMessage("Copied. Run it once in PowerShell or a Unix shell, then start a new Claude Code chat here.");
     }),
     vscode.commands.registerCommand("edgeguide.showLog", () => log.show(true)),
     { dispose: () => void server?.stop() },

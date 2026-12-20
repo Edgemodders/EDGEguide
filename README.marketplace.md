@@ -4,7 +4,7 @@
 
 ## Connect Claude Code
 
-Every editor window runs its own EDGEguide, so Claude shows you things in the window you ask in. Add it to Claude Code once, in PowerShell or a Unix shell, on one line:
+Every editor window runs its own EDGEguide, so Claude shows you things in the window you ask in. Add it to Claude Code once, in PowerShell or a Unix shell, on one line (**Connect an Assistant (MCP)...** in the Steps panel's ... menu copies it):
 
 ```
 claude mcp add --transport http --scope user edgeguide 'http://127.0.0.1:${EDGEGUIDE_PORT:-41822}/mcp' --header 'Authorization: Bearer ${EDGEGUIDE_KEY:-none}'

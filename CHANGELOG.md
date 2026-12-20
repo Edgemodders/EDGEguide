@@ -14,3 +14,5 @@
 
 **Buttons that answer** (0.0.8, not published). The Steps panel's buttons turn yellow when you point at them and flash when you press them, as in the other EDGE tools.
 
+**Connect an Assistant (MCP)...** (0.0.9, not published). The Steps panel's ... menu has it, as the other EDGE tools do: it copies the one line that connects Claude Code to EDGEguide, for every editor window at once.
+
