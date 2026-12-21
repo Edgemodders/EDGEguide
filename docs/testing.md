@@ -8,7 +8,7 @@ Written 2026-12-04 from the design's "G1 as built" and "Tours". Each needs Claud
 
 | Step | Do | Expect |
 |---|---|---|
-| S1 | Install `edgeguide-0.0.9.vsix` (in the EDGEguide repo, or `npm run package`) in EDGEkit or VS Code: Extensions view, **...**, **Install from VSIX...**. Reload every open window | Every window's status bar shows **EDGEguide** with a compass, and no "(other window)" |
+| S1 | Install `edgeguide-0.0.10.vsix` (in the EDGEguide repo, or `npm run package`) in EDGEkit or VS Code: Extensions view, **...**, **Install from VSIX...**. Reload every open window | Every window's status bar shows **EDGEguide** with a compass, and no "(other window)" |
 | S2 | Only once per PC, in PowerShell or Git Bash, on one line (**Connect an Assistant (MCP)...** in the Steps panel's **...** menu copies it): `claude mcp add --transport http --scope user edgeguide 'http://127.0.0.1:${EDGEGUIDE_PORT:-41822}/mcp' --header 'Authorization: Bearer ${EDGEGUIDE_KEY:-none}'`. If it says edgeguide exists already, first `claude mcp remove --scope user edgeguide` | "Added HTTP MCP server edgeguide" |
 | S3 | Start a new Claude Code chat in the window, then `/mcp` | **edgeguide** is connected, with no sign-in |
 
@@ -78,6 +78,10 @@ Steps already seen on 2026-11-28: the tour showed and went to its last step.
 | 5.5 | Reload the second window (Command Palette, **Developer: Reload Window**) and ask again in its chat | A tour shows there; `/mcp` says edgeguide is connected |
 
 **Report:** each step, and which window each tour showed in.
+
+## Run by script, 2026-12-21 (0.0.10)
+
+The 24 checks of 0.0.9 below, and one more: a Steps panel button reached with the keyboard shows a thin cyan ring (EDGEfx's `--edge-focus`, rgb(25, 243, 255)), where the theme's focus colour is its yellow. 25 of 25.
 
 ## Run by script, 2026-12-20 (0.0.9)
 

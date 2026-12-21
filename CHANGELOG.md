@@ -16,3 +16,5 @@
 
 **Connect an Assistant (MCP)...** (0.0.9, not published). The Steps panel's ... menu has it, as the other EDGE tools do: it copies the one line that connects Claude Code to EDGEguide, for every editor window at once.
 
+**A cyan focus ring** (0.0.10, not published). A Steps panel button reached with the keyboard shows a thin cyan ring, as in the other EDGE tools; the theme's yellow read as a button switched on.
+
