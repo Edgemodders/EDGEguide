@@ -79,6 +79,10 @@ Steps already seen on 2026-11-28: the tour showed and went to its last step.
 
 **Report:** each step, and which window each tour showed in.
 
+## Run by script, 2026-12-27 (0.0.12)
+
+The ring round the button, in a scratch copy of EDGEkit's build-only run 52062966828 (the first build with `edgekit.pointAt`), tours started through `tools/call.mjs`, the Steps panel's own Next, Back and Close pressed: 12 of 12 (EDGEkit's design, "Pointing at a button", has the list). EDGEmap's buttons in a view's own header and its ... menu, EDGEdeck's and REDsave's on the side bar's top bar, Escape, pressing the button, and Close. Deploy and Run Game were pointed at, not pressed. Not seen by a person yet.
+
 ## Checked by script, 2026-12-27 (0.0.11)
 
 The starting contracts of the eight tools added, against the copies built into the installed EDGEkit 1.143.4: every view and command they name is in that tool's `package.json`, under the same id, and none needs an item. EDGEguide's own `readContracts` over all eleven built-in tools reads each as EDGEguide's default, drops nothing, and finds a name for every button (EDGEmat 19 commands, EDGEfx 18, REDcode 32, ...). The unit tests check that every built-in tool has a default and that each command belongs to its tool. Not yet seen in an editor window.

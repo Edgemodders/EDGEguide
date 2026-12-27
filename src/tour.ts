@@ -19,6 +19,9 @@ export interface TourState {
 
 export const TourViewId = "edgeguide.tour";
 
+/** EDGEkit's command that draws a ring and a note beside a view's button (EDGEkit's design, "Pointing at a button"). */
+const PointAt = "edgekit.pointAt";
+
 /** A past tour, kept so the modder can replay it. */
 interface PastTour {
   title: string;
@@ -38,6 +41,7 @@ export class Tour implements vscode.WebviewViewProvider {
   private at = 0;
   private status: TourState["status"] | undefined;
   private problem: string | undefined;
+  private hasPointAt: Promise<boolean> | undefined;
   private readonly note = vscode.window.createTextEditorDecorationType({
     isWholeLine: true,
     backgroundColor: new vscode.ThemeColor("editor.rangeHighlightBackground"),
@@ -134,12 +138,18 @@ export class Tour implements vscode.WebviewViewProvider {
       this.problem = (err as Error).message || String(err);
       this.say(`tour step ${i + 1}: ${this.problem}`);
     }
+    try {
+      await this.ring(this.problem ? undefined : step);
+    } catch (err) {
+      this.say(`tour step ${i + 1}, ring: ${(err as Error).message || String(err)}`);
+    }
     this.post();
   }
 
   private end(status: "done" | "closed") {
     this.status = status;
     this.clearNote();
+    void this.ring(undefined).catch(() => undefined);
     this.say(`tour ${status} at step ${this.at + 1} of ${this.steps.length}`);
     this.post();
   }
@@ -153,6 +163,28 @@ export class Tour implements vscode.WebviewViewProvider {
 
   private clearNote() {
     for (const editor of vscode.window.visibleTextEditors) editor.setDecorations(this.note, []);
+  }
+
+  /** Whether the editor can draw a ring and a note beside a button: EDGEkit's edgekit.pointAt. VS Code cannot. */
+  private pointAt(): Promise<boolean> {
+    this.hasPointAt ??= Promise.resolve(vscode.commands.getCommands(true)).then((all) => all.includes(PointAt), () => false);
+    return this.hasPointAt;
+  }
+
+  /**
+   * In EDGEkit, a ring round the step's button at the top of its view, with the step's note beside it; for a
+   * step with no such button, or with none (step undefined), the last ring goes. Each call replaces the last.
+   */
+  private async ring(step: TourStep | undefined) {
+    if (!(await this.pointAt())) return;
+    const b = step?.button;
+    if (!step || !b?.view || b.menu !== "view/title") {
+      await vscode.commands.executeCommand(PointAt);
+      return;
+    }
+    // Answers "button", "menu" (the ... button, when it is in that menu) or "view", or nothing when it found no place.
+    const found = await vscode.commands.executeCommand<string | undefined>(PointAt, { view: b.view, command: b.command, text: step.text });
+    if (!found) this.say(`tour step ${this.at + 1}: no ring, ${b.command} is not showing at the top of ${b.view}`);
   }
 
   private post() {

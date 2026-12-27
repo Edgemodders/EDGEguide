@@ -20,3 +20,5 @@
 
 **Every tool built into EDGEkit** (0.0.11, not published). Claude can now open the views and point at the buttons of EDGEmat, EDGEfx, EDGEanim, EDGEhack, EDGEfab, EDGEmap, EDGEquest and REDsave too, not only EDGEdeck's, REDcode's and EDGEwave's. What only reads or opens runs at once; what makes, imports, clears, uses an online service or starts the game asks you first.
 
+**A ring round the button** (0.0.12, not published). In EDGEkit, a step about a button at the top of a view draws a ring round the button itself, with the step's note beside it; a button in the view's **...** menu gets the ring on the **...** button, with the item's name. It goes at the next step, when you press the button, or with Escape. It needs an EDGEkit with `edgekit.pointAt` (after 1.143.4); in VS Code the Steps panel works as before.
+
