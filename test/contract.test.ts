@@ -82,6 +82,19 @@ describe("contracts", () => {
     assert.equal(pressAsks({ changes: false }, "Show conflicts"), false);
   });
 
+  it("has a default for every EDGE tool built into EDGEkit", () => {
+    const builtIn = ["redcode-cyberpunk", "edgedeck", "edgemat", "edgewave", "redsave", "edgequest", "edgehack", "edgefab", "edgemap", "edgeanim", "edgefx"];
+    for (const name of builtIn) assert.ok(Defaults[`edgemodders.${name}`], name);
+  });
+
+  it("every default command belongs to its extension, and no view is listed twice", () => {
+    for (const [id, c] of Object.entries(Defaults)) {
+      const prefix = id.split(".")[1].replace("-cyberpunk", "");
+      for (const command of Object.keys(c.commands)) assert.ok(command.startsWith(`${prefix}.`), `${id}: ${command}`);
+      assert.equal(new Set(c.views).size, c.views.length, id);
+    }
+  });
+
   it("every default command has a hint", () => {
     for (const c of Object.values(Defaults)) for (const [id, r] of Object.entries(c.commands)) assert.ok(r.hint, id);
   });

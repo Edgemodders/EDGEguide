@@ -1,6 +1,6 @@
 # Hand tests
 
-The tests that need a person at the editor. The unit tests (`npm test`, 12 since 0.0.7) cover the server, the window's key, two windows side by side, the tools' checks, tour titles and button places; these cover what only shows on screen. Results go in the [design](design.html) ("G1 as built", "Tours") and on the dashboard.
+The tests that need a person at the editor. The unit tests (`npm test`, 15 since 0.0.11) cover the server, the window's key, two windows side by side, the tools' checks, tour titles, button places and the starting contracts; these cover what only shows on screen. Results go in the [design](design.html) ("G1 as built", "Tours") and on the dashboard.
 
 Written 2026-12-04 from the design's "G1 as built" and "Tours". Each needs Claude Code signed in. Test 5 was added on 2026-12-18 with 0.0.7, which also changed the setup: no sign-in, and any number of windows.
 
@@ -8,7 +8,7 @@ Written 2026-12-04 from the design's "G1 as built" and "Tours". Each needs Claud
 
 | Step | Do | Expect |
 |---|---|---|
-| S1 | Install `edgeguide-0.0.10.vsix` (in the EDGEguide repo, or `npm run package`) in EDGEkit or VS Code: Extensions view, **...**, **Install from VSIX...**. Reload every open window | Every window's status bar shows **EDGEguide** with a compass, and no "(other window)" |
+| S1 | Install `edgeguide-0.0.11.vsix` (in the EDGEguide repo, or `npm run package`) in EDGEkit or VS Code: Extensions view, **...**, **Install from VSIX...**. Reload every open window | Every window's status bar shows **EDGEguide** with a compass, and no "(other window)" |
 | S2 | Only once per PC, in PowerShell or Git Bash, on one line (**Connect an Assistant (MCP)...** in the Steps panel's **...** menu copies it): `claude mcp add --transport http --scope user edgeguide 'http://127.0.0.1:${EDGEGUIDE_PORT:-41822}/mcp' --header 'Authorization: Bearer ${EDGEGUIDE_KEY:-none}'`. If it says edgeguide exists already, first `claude mcp remove --scope user edgeguide` | "Added HTTP MCP server edgeguide" |
 | S3 | Start a new Claude Code chat in the window, then `/mcp` | **edgeguide** is connected, with no sign-in |
 
@@ -78,6 +78,10 @@ Steps already seen on 2026-11-28: the tour showed and went to its last step.
 | 5.5 | Reload the second window (Command Palette, **Developer: Reload Window**) and ask again in its chat | A tour shows there; `/mcp` says edgeguide is connected |
 
 **Report:** each step, and which window each tour showed in.
+
+## Checked by script, 2026-12-27 (0.0.11)
+
+The starting contracts of the eight tools added, against the copies built into the installed EDGEkit 1.143.4: every view and command they name is in that tool's `package.json`, under the same id, and none needs an item. EDGEguide's own `readContracts` over all eleven built-in tools reads each as EDGEguide's default, drops nothing, and finds a name for every button (EDGEmat 19 commands, EDGEfx 18, REDcode 32, ...). The unit tests check that every built-in tool has a default and that each command belongs to its tool. Not yet seen in an editor window.
 
 ## Run by script, 2026-12-21 (0.0.10)
 

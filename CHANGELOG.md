@@ -18,3 +18,5 @@
 
 **A cyan focus ring** (0.0.10, not published). A Steps panel button reached with the keyboard shows a thin cyan ring, as in the other EDGE tools; the theme's yellow read as a button switched on.
 
+**Every tool built into EDGEkit** (0.0.11, not published). Claude can now open the views and point at the buttons of EDGEmat, EDGEfx, EDGEanim, EDGEhack, EDGEfab, EDGEmap, EDGEquest and REDsave too, not only EDGEdeck's, REDcode's and EDGEwave's. What only reads or opens runs at once; what makes, imports, clears, uses an online service or starts the game asks you first.
+

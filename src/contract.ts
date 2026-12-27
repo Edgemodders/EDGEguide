@@ -62,9 +62,11 @@ export interface InstalledExtension {
 }
 
 /**
- * Starting contracts, from each extension's package.json as of 2026-11-26 (EDGEdeck 0.34.2, REDcode
- * 0.10.17, EDGEwave 0.3.0). Only commands that work with no argument: a tree item's commands take
- * the item, so they wait for G2's reveal. Running the game counts as a change, so it asks.
+ * Starting contracts for the tools built into EDGEkit, from each extension's package.json: EDGEdeck,
+ * REDcode and EDGEwave as of 2026-11-26 (0.34.2, 0.10.17, 0.3.0), the rest as of 2026-12-27 (below).
+ * Only commands that work with no argument: a tree item's commands take the item, so they wait for
+ * G2's reveal. Running the game counts as a change, so it asks. An extension's own "edgeguide" key
+ * replaces its default.
  */
 export const Defaults: Record<string, Contract> = {
   "edgemodders.edgedeck": {
@@ -100,6 +102,110 @@ export const Defaults: Record<string, Contract> = {
       "edgewave.open": { changes: false, hint: "Asks for a sound and opens it in EDGEwave" },
       "edgewave.voiceLines": { changes: false, hint: "Opens the voice lines" },
       "edgewave.refreshSounds": { changes: false, hint: "Reads the sounds again" },
+    },
+  },
+  // The rest of the tools built into EDGEkit, from their package.json as built into EDGEkit 1.143.4 (2026-12-27):
+  // EDGEmat 0.5.0, EDGEfx 0.1.0, EDGEanim 0.1.0, EDGEhack 0.1.5, EDGEfab 0.2.1, EDGEmap 0.2.0, EDGEquest 0.1.1,
+  // REDsave 0.2.0. What only reads or opens is listed as no change; what makes, imports, clears, uses a paid service
+  // or starts the game asks first. Their other title-bar commands come in as changes, as for every default.
+  "edgemodders.edgemat": {
+    views: ["edgemat.desk", "edgemat.project", "edgemat.library", "edgemat.find"],
+    commands: {
+      "edgemat.find": { changes: false, hint: "Find...: searches the game's materials, in the Find view" },
+      "edgemat.clearFind": { changes: false, hint: "Clears what Find found" },
+      "edgemat.searchLibrary": { changes: false, hint: "Filters Game Materials by name" },
+      "edgemat.clearSearch": { changes: false, hint: "Clears the filter on Game Materials" },
+      "edgemat.refreshProject": { changes: false, hint: "Reads the project's materials again" },
+      "edgemat.showLog": { changes: false, hint: "Shows EDGEmat's log" },
+      "edgemat.wiki": { changes: false, hint: "Opens EDGEmat's wiki" },
+      "edgemat.newMaterial": { changes: true, hint: "New Material...: makes a new material" },
+      "edgemat.saveToProject": { changes: true, hint: "Save to Project...: writes a material into the project" },
+      "edgemat.deskToProject": { changes: true, hint: "Add the Desk to Project...: writes the Desk's materials into the project" },
+      "edgemat.clearDesk": { changes: true, hint: "Clear the Desk...: takes everything off the Desk" },
+      "edgemat.rebuildLibrary": { changes: true, hint: "Rebuild Game Materials: reads all the game's materials again" },
+    },
+  },
+  "edgemodders.edgefx": {
+    views: ["edgefx.create", "edgefx.desk", "edgefx.project", "edgefx.library", "edgefx.effects"],
+    commands: {
+      "edgefx.openEffect": { changes: false, hint: "Asks for one of the game's effects and opens it" },
+      "edgefx.find": { changes: false, hint: "Find an Effect: searches the game's effects, in the Effects view" },
+      "edgefx.showAll": { changes: false, hint: "Shows all the game's effects again" },
+      "edgefx.refresh": { changes: false, hint: "Reads the game's effects again" },
+      "edgefx.openDocs": { changes: false, hint: "Opens EDGEfx's docs" },
+      "edgefx.create": { changes: true, hint: "New Effect: starts a new effect" },
+      "edgefx.stop": { changes: true, hint: "Stop What Plays in the Game: stops the effect playing in the running game" },
+      "edgefx.gameTab": { changes: true, hint: "Run Game in a Tab: starts the game in an editor tab" },
+    },
+  },
+  "edgemodders.edgeanim": {
+    views: ["edgeanim.create", "edgeanim.desk", "edgeanim.project", "edgeanim.library", "edgeanim.game"],
+    commands: {
+      "edgeanim.openClip": { changes: false, hint: "Asks for an animation and opens it" },
+      "edgeanim.refresh": { changes: false, hint: "Reads EDGEanim's views again" },
+      "edgeanim.game.filter": { changes: false, hint: "Filters the game's animations" },
+      "edgeanim.game.clear": { changes: false, hint: "Clears the filter on the game's animations" },
+      "edgeanim.wiki": { changes: false, hint: "Opens Animations in the wiki" },
+      "edgeanim.open": { changes: true, hint: "New Animation: starts a new animation" },
+      "edgeanim.new": { changes: true, hint: "New Animation from Scratch...: starts an animation with nothing in it" },
+      "edgeanim.importGlb": { changes: true, hint: "Import a GLB...: brings an animation in from a GLB file" },
+    },
+  },
+  "edgemodders.edgehack": {
+    views: ["edgehack.desk", "edgehack.project", "edgehack.library", "edgehack.quickhacks"],
+    commands: {
+      "edgehack.openQuickhack": { changes: false, hint: "Asks for one of the game's quickhacks and opens it" },
+      "edgehack.quickhacks.filter": { changes: false, hint: "Filters the game's quickhacks" },
+      "edgehack.quickhacks.clearFilter": { changes: false, hint: "Clears the filter on the quickhacks" },
+      "edgehack.quickhacks.refresh": { changes: false, hint: "Reads the game's quickhacks again" },
+      "edgehack.project.refresh": { changes: false, hint: "Reads the project's quickhacks again" },
+      "edgehack.library.refresh": { changes: false, hint: "Reads the Library again" },
+      "edgehack.wiki": { changes: false, hint: "Opens EDGEhack's wiki" },
+      "edgehack.desk.new": { changes: true, hint: "Clone and Modify on the Desk...: copies one of the game's quickhacks to the Desk to change it" },
+    },
+  },
+  "edgemodders.edgefab": {
+    views: ["edgefab.desk", "edgefab.library"],
+    commands: {
+      "edgefab.refresh": { changes: false, hint: "Reads the Desk again" },
+      "edgefab.library.refresh": { changes: false, hint: "Reads the Library again" },
+      "edgefab.showLog": { changes: false, hint: "Shows EDGEfab's log" },
+      "edgefab.importGlb": { changes: true, hint: "Import a GLB...: brings a 3D model in from a GLB file" },
+      "edgefab.generate": { changes: true, hint: "Generate from Words...: makes a 3D model through Tripo, with the modder's own key" },
+    },
+  },
+  "edgemodders.edgemap": {
+    views: ["edgemap.maps", "edgemap.project", "edgemap.markers", "edgemap.districts", "edgemap.gangs", "edgemap.properties"],
+    commands: {
+      "edgemap.open": { changes: false, hint: "Opens the map editor" },
+      "edgemap.refreshProject": { changes: false, hint: "Reads the project's maps again" },
+      "edgemap.openDocs": { changes: false, hint: "Opens EDGEmap's docs" },
+      "edgemap.newMap": { changes: true, hint: "New Map: starts a new map" },
+      "edgemap.addToProject": { changes: true, hint: "Add to Project: adds the map to the project" },
+    },
+  },
+  "edgemodders.edgequest": {
+    views: ["edgequest.projectQuests", "edgequest.gameQuests"],
+    commands: {
+      "edgequest.find": { changes: false, hint: "Find Quest...: searches the game's quests" },
+      "edgequest.check": { changes: false, hint: "Check Quest Mod...: checks a quest mod for problems" },
+      "edgequest.refresh": { changes: false, hint: "Reads the game's quests again" },
+      "edgequest.refreshProjects": { changes: false, hint: "Reads the project's quests again" },
+      "edgequest.showLog": { changes: false, hint: "Shows EDGEquest's log" },
+      "edgequest.newQuest": { changes: true, hint: "New Quest...: starts a new quest" },
+      "edgequest.rebuildIndex": { changes: true, hint: "Rebuild Quest Index: reads all the game's quests again" },
+    },
+  },
+  "edgemodders.redsave": {
+    views: ["redsave.saves"],
+    commands: {
+      "redsave.openPage": { changes: false, hint: "Opens the Saves page" },
+      "redsave.refresh": { changes: false, hint: "Reads the saves again" },
+      "redsave.openSavesFolder": { changes: false, hint: "Opens the game's save folder in Windows" },
+      "redsave.runGame": { changes: true, hint: "Starts Cyberpunk 2077" },
+      "redsave.clearOldSaves": { changes: true, hint: "Clear Old Saves...: keeps the newest saves of each playthrough and moves the rest to a loadout" },
+      "redsave.newLoadout": { changes: true, hint: "New Loadout...: makes a set of saves kept outside the game's save folder" },
+      "redsave.undoMove": { changes: true, hint: "Undo the Last Move: puts the last moved saves back" },
     },
   },
 };
