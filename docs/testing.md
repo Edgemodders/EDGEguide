@@ -79,6 +79,10 @@ Steps already seen on 2026-11-28: the tour showed and went to its last step.
 
 **Report:** each step, and which window each tour showed in.
 
+## EDGEweb's run, 2026-12-30 (0.0.12)
+
+In EDGEkit 1.143.4 at 316104e (two windows of a scratch copy), a scripted MCP client in place of Claude Code. Test 5 (and the window halves of 4.1 and 4.4): 5.1, 5.2, 4.4, 5.5 and 5.4 as expected: each window its own tour, the second window kept working on the same connection after the first closed, Deploy's step with the ring round the rocket button (not pressed). Passed by EDGEweb's run for the window halves; left for the owner: the same questions typed into their own Claude Code chat panel. Test 1's Deploy (1.2, 1.3) waits for the game to be closed, on a made-up game folder.
+
 ## Run by script, 2026-12-27 (0.0.12)
 
 The ring round the button, in a scratch copy of EDGEkit's build-only run 52062966828 (the first build with `edgekit.pointAt`), tours started through `tools/call.mjs`, the Steps panel's own Next, Back and Close pressed: 12 of 12 (EDGEkit's design, "Pointing at a button", has the list). EDGEmap's buttons in a view's own header and its ... menu, EDGEdeck's and REDsave's on the side bar's top bar, Escape, pressing the button, and Close. Deploy and Run Game were pointed at, not pressed. Not seen by a person yet.
