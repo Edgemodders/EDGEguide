@@ -53,6 +53,15 @@ export function tourTitle(text: string): string {
 // can go through ui_open instead.
 const AskFirst = { "anthropic/requiresUserInteraction": true };
 
+/** How the editor's run answers a command still going after its wait (extension.ts). */
+export const StillRunning = "started; still running";
+
+/** What ui_run says after the command: finished (with what it returned), or still running, in words Claude can repeat. */
+export function ranSays(result: unknown): string {
+  if (typeof result === "string" && result.startsWith(StillRunning)) return `${result}.`;
+  return result === undefined ? "it finished." : `it finished and returned ${JSON.stringify(result)}.`;
+}
+
 export const Instructions = `EDGEguide shows the modder the EDGE tools in their editor (EDGEkit or VS Code): it opens views and files, and runs the EDGE extensions' own commands while the modder watches, so they learn where things are.
 Use it to show, not to do the work: the EDGE servers (redcode, edgedeck, edgemat, edgewave, rednode) stay the way to read and change things.
 When the modder asks how to do something in the EDGE tools, or where something is, show them with ui_tour instead of explaining at length: 2 to 5 steps, each one or two short sentences, at the view, file or button it is about. Title the tour with the modder's question (their words, or a short summary). Then answer in one short line, such as "I've put the steps in the editor: press Next to go on." Do not repeat the steps in the chat. The modder need not know EDGEguide's name: say "the steps in the editor".
@@ -222,7 +231,7 @@ export function buildServer(ui: Ui, version: string): McpServer {
         const found = findCommand(ui.contracts(), command);
         if (!found) return text(`No installed EDGE extension lists the command ${command}. ui_state lists them; EDGEguide runs no other command.`, true);
         const result = await ui.run(command);
-        return text(`Ran ${command} (${found.contract.extension})${result === undefined ? "." : `: ${JSON.stringify(result)}`}`);
+        return text(`Ran ${command} (${found.contract.extension}): ${ranSays(result)}`);
       }),
   );
 

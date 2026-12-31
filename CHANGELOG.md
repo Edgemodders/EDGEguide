@@ -22,3 +22,5 @@
 
 **A ring round the button** (0.0.12, not published). In EDGEkit, a step about a button at the top of a view draws a ring round the button itself, with the step's note beside it; a button in the view's **...** menu gets the ring on the **...** button, with the item's name. It goes at the next step, when you press the button, or with Escape. It needs an EDGEkit with `edgekit.pointAt` (after 1.143.4); in VS Code the Steps panel works as before.
 
+**Says when a command finished** (0.0.13, not published). After running a command for you, EDGEguide now tells Claude "it finished", or that it is still running after 20 s, so Claude's answer can say which.
+

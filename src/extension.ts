@@ -8,7 +8,7 @@ import * as vscode from "vscode";
 import { ConnectCommand, ConnectDetail } from "./connect";
 import { findCommand, pressAsks, readContracts } from "./contract";
 import { createServer, KeyVariable, PortVariable, type GuideServer, type ServerState } from "./server";
-import { buildServer, type TourStep, type Ui } from "./tools";
+import { buildServer, StillRunning, type TourStep, type Ui } from "./tools";
 import { Tour, TourViewId } from "./tour";
 
 /** How long ui_run and ui_open wait for a command before answering that it still runs. */
@@ -90,7 +90,7 @@ const ui: Ui = {
     const running = Promise.resolve(vscode.commands.executeCommand(command)).then((r) => ({ done: true as const, r }));
     const later = new Promise<{ done: false }>((done) => setTimeout(() => done({ done: false }), CommandWaitMs));
     const first = await Promise.race([running, later]);
-    if (!first.done) return `started; still running after ${CommandWaitMs / 1000} s (it may be waiting for the modder)`;
+    if (!first.done) return `${StillRunning} after ${CommandWaitMs / 1000} s (it may be waiting for the modder)`;
     return summarize(first.r);
   },
 
